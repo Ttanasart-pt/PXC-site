@@ -9,6 +9,7 @@ scrDir = os.path.dirname(scrDir)
 
 templatePath = os.path.join(scrDir, "__showcase_template.html")
 listPath     = os.path.join(scrDir, "__showcase_list.html")
+gridPath     = os.path.join(scrDir, "__showcase_grid.html")
 targetPath   = os.path.join(scrDir, "showcase.html")
 
 showcaseDir  = os.path.join(scrDir, "showcase")
@@ -35,11 +36,16 @@ def generate_showcases():
     with open(listPath, "r") as f:
         listContent = f.read()
 
+    with open(gridPath, "r") as f:
+        gridContent = f.read()
+
     content  = templateContent
     projects = os.listdir(showcaseDir)
     projects.sort(key=lambda x: os.path.getctime(os.path.join(showcaseDir, x)), reverse=True)
 
     projectsList = ""
+    projectsGrid = ""
+
     for project in projects:
         if project.startswith("__"):
             continue
@@ -64,36 +70,53 @@ def generate_showcases():
         link   = info.get("link", "")
         tests  = info.get("testimonials", [])
 
-        screenShots = ""
-        screenShotDir = f"{showcaseDir}/{project}/screenshots"
-        if os.path.exists(screenShotDir):
-            scrs = os.listdir(screenShotDir)
-            for s in scrs:
-                if any(s.endswith(ext) for ext in imgFormat):
-                    screenShots += f'<img class="preview" src="showcase/{project}/screenshots/{s}" alt="">\n'
+        if(ptype == "Game"):
+            screenShots = ""
+            screenShotDir = f"{showcaseDir}/{project}/screenshots"
+            if os.path.exists(screenShotDir):
+                scrs = os.listdir(screenShotDir)
+                for s in scrs:
+                    if any(s.endswith(ext) for ext in imgFormat):
+                        screenShots += f'<img class="preview" src="showcase/{project}/screenshots/{s}" alt="">\n'
 
-        desc = desc.replace("\n", "<br>")
+            desc = desc.replace("\n", "<br>")
 
-        if tests:
-            blocks = ""
-            for t in tests:
-                blocks += testiBlock.replace("{{COMMENT}}", t.get("comment", "")).replace("{{AUTHOR}}", t.get("author", ""))
-            desc += "<br>"
-            desc += testiFormat.replace("{{BLOCKS}}", blocks)
+            if tests:
+                blocks = ""
+                for t in tests:
+                    blocks += testiBlock.replace("{{COMMENT}}", t.get("comment", "")).replace("{{AUTHOR}}", t.get("author", ""))
+                desc += "<br>"
+                desc += testiFormat.replace("{{BLOCKS}}", blocks)
 
-        projectStr = listContent
-        projectStr = projectStr.replace("{{THUMBNAIL}}", thumbnailUrl)
-        projectStr = projectStr.replace("{{TITLE}}", title)
-        projectStr = projectStr.replace("{{TYPE}}", ptype)
-        projectStr = projectStr.replace("{{AUTHOR}}", author)
-        projectStr = projectStr.replace("{{DESC}}", desc)
-        projectStr = projectStr.replace("{{LINK}}", link)
-        projectStr = projectStr.replace("{{SCREENSHOTS}}", screenShots)
+            projectStr = listContent
+            projectStr = projectStr.replace("{{THUMBNAIL}}", thumbnailUrl)
+            projectStr = projectStr.replace("{{TITLE}}", title)
+            projectStr = projectStr.replace("{{TYPE}}", ptype)
+            projectStr = projectStr.replace("{{AUTHOR}}", author)
+            projectStr = projectStr.replace("{{DESC}}", desc)
+            projectStr = projectStr.replace("{{LINK}}", link)
+            projectStr = projectStr.replace("{{SCREENSHOTS}}", screenShots)
+            projectsList += projectStr + "\n"
+
+        elif ptype == "image":
+            imagesDir = f"{showcaseDir}/{project}/images"
+            thumbnail = ""
+            if os.path.exists(imagesDir):
+                srcs = os.listdir(imagesDir)
+                for s in srcs:
+                    if any(s.endswith(ext) for ext in imgFormat):
+                        thumbnail = f"{project}/images/{s}"
+                        break
+
+            projectStr = gridContent
+            projectStr = projectStr.replace("{{PROJECT_THUMBNAIL}}", thumbnail or f"{project}/thumbnail.png")
+            projectStr = projectStr.replace("{{PROJECT_NAME}}", title)
+            projectStr = projectStr.replace("{{PROJECT_AUTHOR}}", author)
+            projectStr = projectStr.replace("{{CONTENT_URL}}", link)
+            projectsGrid += projectStr + "\n"
         
-        projectsList += projectStr + "\n"
-
-
-    content = content.replace("{{CONTENT}}", projectsList)
+    content = content.replace("{{CONTENT_LIST}}", projectsList)
+    content = content.replace("{{CONTENT_GRID}}", projectsGrid)
 
     with open(targetPath, "w") as f:
         f.write(content)

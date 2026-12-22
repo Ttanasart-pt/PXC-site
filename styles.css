@@ -68,6 +68,14 @@ h3 {
     margin: 0;
 }
 
+h5 {
+    font-family: 'Atkinson Hyperlegible Next', sans-serif;
+    font-weight: 500;
+    font-size: 1.25rem;
+    color: var(--main_ltgrey);
+    margin: 0;
+}
+
 p {
     font-family: 'Atkinson Hyperlegible Next', sans-serif;
     font-weight: 400;
@@ -290,12 +298,20 @@ div.showcase-grid {
             align-items: flex-end;
             padding: 8px 8px;
             
-            background-image: linear-gradient(0deg, #121220cc, #121220cc, #12122000);
+            background-image: linear-gradient(0deg, #121220cc, #12122066, #12122000);
             border-radius: 4px;
             
-            opacity: .25;
+            opacity: .5;
             
             transition: opacity var(--transition-duration) ease;
+
+            &.showcase {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+
+                padding-top: 16px;
+            }
             
             .project-title {
                 font-family: 'Atkinson Hyperlegible Next', sans-serif;
@@ -303,6 +319,15 @@ div.showcase-grid {
                 font-size: 1rem;
                 line-height: 1.1;
                 
+                color: var(--main_white);
+                margin: 0;
+            }
+
+            .project-author {
+                font-family: 'Atkinson Hyperlegible Next', sans-serif;
+                font-weight: 300;
+                font-size: 0.75rem;
+                line-height: 1.1;
                 color: var(--main_white);
                 margin: 0;
             }
