@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Composer</title>
+
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="stylesheet" href="../../pxc_style.css">
+</head>
+<body>
+    <div class = "header">
+        <div class = "header-menu">
+            <a class="" href="../../index.html">Home</a>
+            <a class="" href="https://docs.pixel-composer.com">Doc</a>
+            <a class="" href="../../community.html">Community</a>
+            <a class="" href="../../showcase.html">Showcase</a>
+            <a class="select" href="../../gallery.html">Gallery</a>
+        </div>
+    </div>
+
+    <div class = "main">
+        <div style="height: 24px;"></div>
+
+        <div class="content-area">
+            <div class="summary">
+                <img class="thumbnail" src="./thumbnail.gif">
+                <div class="metadata">
+                    <div class="project-metadata">
+                        <a class="go-back" href="../../gallery.html">Gallery</a>
+                        <h2 class="project-title">Jewelry</h2>
+                        <p class="project-author">MakhamDev</p>
+                        <p class="project-desc"></p>
+                        <div class="project-badges"></div>
+                    </div>
+
+                    <div class="action-bar">
+                        <a class="action-download" href="./Jewelry_122051.pxc">
+                            <div class="icon"></div>
+                            <p>Download .pxc (29.32 kb)</p>
+                        </a>
+                    </div>
+                </div>
+                <div class="details">
+                    <div style="height: 16px;"></div>
+                    <p>30/12/2026</p>
+                    <p><span class='version-major'>v1.22</span>.5.310</p>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div class="content-wrapper">
+                    <div class="pxc-viewer" id="pxc_viewer" style="width: 1632px; height: 1232px;">
+                        <canvas id="pxc_canvas_under" width="3264" height="2464"></canvas>
+                        <div id="pxc-nodecontent" class="pxc-nodecontent"></div>
+                        <canvas id="pxc_canvas_over" width="3264" height="2464"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
+    </div>
+    
+</body>
+
+<script>
+    const pxc_viewer = document.getElementById("pxc_viewer");
+    
+    const pxc_canvas_under = document.getElementById("pxc_canvas_under").getContext("2d");
+    const pxc_canvas_over  = document.getElementById("pxc_canvas_over").getContext("2d");
+
+    const pxc_nodecontent = document.getElementById("pxc-nodecontent");
+
+    function drawNode(title, url, x, y, w, h, thumb="") {
+        const node = document.createElement("div");
+        node.className = "node";
+        node.style.top = y + "px";
+        node.style.left = x + "px";
+        node.style.width = w + "px";
+        node.style.height = h + "px";
+
+        if(thumb !== "") {
+            const nodeThumb = document.createElement("div");
+            nodeThumb.className = "node-thumb";
+            nodeThumb.style.backgroundImage = "url('" + thumb + "')";
+            node.appendChild(nodeThumb);
+        }
+
+        const nodeTitle = document.createElement("div");
+        nodeTitle.className = "node-title";
+        nodeTitle.innerHTML = "<a href='" + url + "'>" + title + "</a>";
+        node.appendChild(nodeTitle);
+
+        pxc_nodecontent.appendChild(node);
+    }
+
+    function drawFrame(title, x, y, w, h, color="") {
+        const frame = document.createElement("div");
+        frame.className = "frame";
+        frame.style.top = y + "px";
+        frame.style.left = x + "px";
+        frame.style.width = w + "px";
+        frame.style.height = h + "px";
+
+        const frameTitle = document.createElement("div");
+        frameTitle.className = "frame-title";
+        frameTitle.innerHTML = "<p>" + title + "</p>";
+        frame.appendChild(frameTitle);
+        
+        if(color !== "") {
+            frame.style.backgroundColor = color + "08";
+            frame.style.border = "1px solid " + color + "40";
+
+            frameTitle.style.backgroundColor = color + "08";
+            frameTitle.style.borderBottomColor = color + "20";
+        }
+
+        pxc_nodecontent.appendChild(frame);
+    }
+
+    function connect(x0, y0, x1, y1) {
+        x0 *= 2;
+        y0 *= 2;
+        x1 *= 2;
+        y1 *= 2;
+
+        pxc_canvas_under.strokeStyle = "#6d6d81";
+        
+        pxc_canvas_under.beginPath();
+        pxc_canvas_under.moveTo(x0, y0);
+        pxc_canvas_under.lineTo(x1, y1);
+        pxc_canvas_under.stroke();
+        pxc_canvas_under.closePath();
+        
+        pxc_canvas_over.fillStyle   = "#6d6d81";
+
+        pxc_canvas_over.beginPath();
+        pxc_canvas_over.arc(x0, y0, 6, 0, 2 * Math.PI);
+        pxc_canvas_over.arc(x1, y1, 6, 0, 2 * Math.PI);
+        pxc_canvas_over.fill();
+        pxc_canvas_over.closePath();
+
+    }
+
+    function connectDash(x0, y0, x1, y1) {
+        x0 *= 2;
+        y0 *= 2;
+        x1 *= 2;
+        y1 *= 2;
+
+        pxc_canvas_under.strokeStyle = "#6d6d81";
+        pxc_canvas_under.setLineDash([12]);
+        
+        pxc_canvas_under.beginPath();
+        pxc_canvas_under.moveTo(x0, y0);
+        pxc_canvas_under.lineTo(x1, y1);
+        pxc_canvas_under.stroke();
+        pxc_canvas_under.closePath();
+        pxc_canvas_under.setLineDash([]);
+    }
+
+    function drawPolygon(points, color) {
+        if (points.length < 2) return;
+
+        pxc_canvas_under.strokeStyle = color + "88";
+        
+        pxc_canvas_under.beginPath();
+        pxc_canvas_under.moveTo(points[0][0] * 2, points[0][1] * 2);
+        for (let i = 1; i < points.length; i++)
+            pxc_canvas_under.lineTo(points[i][0] * 2, points[i][1] * 2);
+        pxc_canvas_under.closePath();
+        pxc_canvas_under.stroke();
+
+        pxc_canvas_under.fillStyle = color + "08";
+        pxc_canvas_under.fill();
+
+    }
+
+drawNode("MK Facet", "https://docs.pixel-composer.com/nodes/_index/node_mk_facet.html", 512, 112, 128, 128, "./src/gDTDeN121263468rZAKpwpjDK6Ll3WVl.png");
+drawNode("Checker", "https://docs.pixel-composer.com/nodes/_index/node_checker.html", 832, 112, 128, 128, "./src/gDTDp2363824Tu7qZtkLifXRvXcl29L0.png");
+drawNode("Tile", "https://docs.pixel-composer.com/nodes/_index/node_tile.html", 992, 272, 128, 128, "./src/gDTDqQ447490YCoB0eBFVZguSjW9BcbH.png");
+connect(960, 296, 992, 296);
+drawNode("Draw Shape", "https://docs.pixel-composer.com/nodes/_index/node_shape.html", 832, 272, 128, 128, "./src/gDTDpK381124lHfLcvbKRbwZNnQrSGI0.png");
+drawNode("Invert", "https://docs.pixel-composer.com/nodes/_index/node_invert.html", 992, 112, 128, 128, "./src/gDTDqc459384CUCbtqc5vPWhgmffLXlI.png");
+connect(960, 136, 992, 136);
+connect(1120, 296, 992, 152);
+drawNode("Colorize", "https://docs.pixel-composer.com/nodes/_index/node_colorize.html", 1152, 272, 128, 128, "./src/gDTDr5486529ghzyibI6gb8MlqelNrvM.png");
+connect(1280, 136, 1152, 296);
+drawNode("Transform", "https://docs.pixel-composer.com/nodes/_index/node_transform.html", 192, 432, 128, 128, "./src/gDTDd5113459597EysjcmE07lb1DkC73.png");
+connect(160, 136, 192, 456);
+drawNode("Transform", "https://docs.pixel-composer.com/nodes/_index/node_transform.html", 192, 112, 128, 128, "./src/gDTDdo1179393FXsaEq6SHh04H8MZaFu.png");
+connect(160, 136, 192, 136);
+drawNode("Colorize", "https://docs.pixel-composer.com/nodes/_index/node_colorize.html", 32, 112, 128, 128, "./src/gDTDcn11190818FECjae1Jl2suxlCMlC.png");
+connect(160, 296, 32, 136);
+drawNode("Draw Shape", "https://docs.pixel-composer.com/nodes/_index/node_shape.html", 32, 432, 128, 128, "./src/gDTDYj874318fyTc816PAR7SHGemHURQ.png");
+drawNode("Chain", "https://docs.pixel-composer.com/nodes/_index/node_repeat_path.html", 672, 112, 128, 128, "./src/gDTDed1228328Qyq7PBwAykxhaLarfb9.png");
+connect(640, 136, 672, 136);
+connect(640, 56, 672, 152);
+drawNode("MK Facet", "https://docs.pixel-composer.com/nodes/_index/node_mk_facet.html", 32, 272, 128, 128, "./src/gDTDbP1034655NQgN8NbHpJ9rW0oatEe.png");
+drawNode("Colorize", "https://docs.pixel-composer.com/nodes/_index/node_colorize.html", 192, 592, 128, 128, "./src/gDTDac9878125e8LzEZERELZ2hXzz9tl.png");
+connect(320, 936, 192, 616);
+drawNode("Tile", "https://docs.pixel-composer.com/nodes/_index/node_tile.html", 1152, 112, 128, 128, "./src/gDTDqp4723109WU6F1Jym3ZOEf94sgha.png");
+connect(1120, 136, 1152, 136);
+drawNode("Vignette", "https://docs.pixel-composer.com/nodes/_index/node_vignette.html", 1312, 112, 128, 128, "./src/gDTDrV51288423WhGHjFOxz7bVCIu3Pe.png");
+connect(1280, 296, 1312, 136);
+drawNode("Blend", "https://docs.pixel-composer.com/nodes/_index/node_blend.html", 1312, 272, 128, 128, "./src/gDTDtJ62056675lnitQFijcKGXP8zJCy.png");
+connect(1440, 136, 1312, 296);
+connect(1280, 472, 1312, 312);
+drawNode("Palette", "https://docs.pixel-composer.com/nodes/_index/node_palette.html", 1344, 32, 96, 48, "./src/gDTDsX574833BVTLpUUOTe0QdtyNE63N.png");
+drawNode("Dither", "https://docs.pixel-composer.com/nodes/_index/node_dither.html", 1472, 112, 128, 128, "./src/gDTDse581130ApnDvD6bslTcTIUJHdNx.png");
+connect(1440, 296, 1472, 136);
+connect(1440, 56, 1472, 152);
+drawNode("Blend", "https://docs.pixel-composer.com/nodes/_index/node_blend.html", 1472, 272, 128, 128, "./src/gDTDrP506800ypyv1aGiqy3wiuByUTP6.png");
+connect(1600, 136, 1472, 296);
+connect(1280, 456, 1472, 312);
+drawNode("Posterize", "https://docs.pixel-composer.com/nodes/_index/node_posterize.html", 1472, 432, 128, 128, "./src/gDTDs1542152fNJY51xAh4YjfRp3jKJ9.png");
+connect(1600, 296, 1472, 456);
+drawNode("MK Sparkle", "https://docs.pixel-composer.com/nodes/_index/node_mk_sparkle.html", 992, 592, 128, 128, "./src/gDTEAa1537662CirqMfxaqTqtmPLRvwG.png");
+drawNode("Delay", "https://docs.pixel-composer.com/nodes/_index/node_delay.html", 1152, 592, 128, 128, "./src/gDTECp1672998U54ar8w9V5voqMEPbo4.png");
+connect(1120, 616, 1152, 616);
+drawNode("MK Sparkle", "https://docs.pixel-composer.com/nodes/_index/node_mk_sparkle.html", 992, 752, 128, 128, "./src/gDTEB91570596lSlOaww85BvC9WvlYEh.png");
+drawNode("Delay", "https://docs.pixel-composer.com/nodes/_index/node_delay.html", 1152, 752, 128, 128, "./src/gDTED71688165Xx7MdqeVcCtDUPilYEM.png");
+connect(1120, 776, 1152, 776);
+drawNode("MK Sparkle", "https://docs.pixel-composer.com/nodes/_index/node_mk_sparkle.html", 1312, 592, 128, 128, "./src/gDTE6b1298213V2QHaPRLAsNB0MpjoCT.png");
+drawNode("Bloom", "https://docs.pixel-composer.com/nodes/_index/node_bloom.html", 1472, 592, 128, 128, "./src/gDTENY2315628X3DX13FE5h1DYFExfvZ.png");
+connect(1600, 456, 1472, 616);
+drawNode("Path", "https://docs.pixel-composer.com/nodes/_index/node_path.html", 544, 32, 96, 48, "./src/gDTDeh1232528pbjENB4qKuQaRSJc9H7.png");
+drawNode("Colorize", "https://docs.pixel-composer.com/nodes/_index/node_colorize.html", 512, 272, 128, 128, "./src/gDTDk0060468z7dPuksps2wf2CDyaZ7B.png");
+connect(800, 136, 512, 296);
+drawNode("Outline", "https://docs.pixel-composer.com/nodes/_index/node_outline.html", 672, 272, 128, 128, "./src/gDTEOu2397564yJrhONhVPixj6zFIDLy.png");
+connect(640, 296, 672, 296);
+drawNode("Delay", "https://docs.pixel-composer.com/nodes/_index/node_delay.html", 352, 272, 128, 128, "./src/gDTE441145861kXCrm3LGRmbhJ028nM6.png");
+connect(320, 296, 352, 296);
+drawNode("Delay", "https://docs.pixel-composer.com/nodes/_index/node_delay.html", 352, 432, 128, 128, "./src/gDTE401141778mYg1ebPm0OdHNqh8I9R.png");
+connect(320, 456, 352, 456);
+drawNode("Delay", "https://docs.pixel-composer.com/nodes/_index/node_delay.html", 352, 112, 128, 128, "./src/gDTE481149398GKEn9MJDB5ZqS0B0uVr.png");
+connect(320, 136, 352, 136);
+drawNode("Transform", "https://docs.pixel-composer.com/nodes/_index/node_transform.html", 192, 272, 128, 128, "./src/gDTDdS11580342gtv7gPUCYKAk95YPk6.png");
+connect(160, 136, 192, 296);
+drawNode("MK Facet", "https://docs.pixel-composer.com/nodes/_index/node_mk_facet.html", 32, 752, 128, 128, "./src/gDTEKI21195312dtdEg0G2YoBLkf4hAR.png");
+connect(160, 456, 32, 776);
+drawNode("Blend", "https://docs.pixel-composer.com/nodes/_index/node_blend.html", 192, 752, 128, 128, "./src/gDTEKk2147620ZZrvrpXDNgVzthdGanc.png");
+connect(160, 616, 192, 776);
+connect(160, 776, 192, 792);
+drawNode("MK Facet", "https://docs.pixel-composer.com/nodes/_index/node_mk_facet.html", 32, 592, 128, 128, "./src/gDTDZ0888408oiKxoVaNdPMhsPas8ooQ.png");
+connect(160, 456, 32, 616);
+drawNode("Curvature", "https://docs.pixel-composer.com/nodes/_index/node_curvature.html", 32, 912, 128, 128, "./src/gDTERq2573464ymykpPNf8cnLtNp2dTC.png");
+connect(160, 632, 32, 936);
+drawNode("Level Selector", "https://docs.pixel-composer.com/nodes/_index/node_level_selector.html", 32, 1072, 128, 128, "./src/gDTESE2595654Xn1dNd7n5Vi0RpsV1VV.png");
+connect(160, 936, 32, 1096);
+drawNode("Blend", "https://docs.pixel-composer.com/nodes/_index/node_blend.html", 192, 912, 128, 128, "./src/gDTERa2557269ogKl824yWbiNDKL9jHy.png");
+connect(320, 776, 192, 936);
+connect(160, 1096, 192, 952);
+drawNode("Shadow", "https://docs.pixel-composer.com/nodes/_index/node_shadow.html", 1152, 432, 128, 128, "./src/gDTDrd520960FDmAygl86BYDrrZ6iecP.png");
+connect(1120, 456, 1152, 456);
+drawNode("Posterize", "https://docs.pixel-composer.com/nodes/_index/node_posterize.html", 992, 432, 128, 128, "./src/gDTDlY155708Ec9KusW5eLwBRYODOuit.png");
+connect(960, 456, 992, 456);
+drawNode("Blend", "https://docs.pixel-composer.com/nodes/_index/node_blend.html", 832, 432, 128, 128, "./src/gDTDkA071485mhSpoICt3ceQcpHEQSgc.png");
+connect(800, 296, 832, 456);
+connect(960, 616, 832, 472);
+drawNode("Transform", "https://docs.pixel-composer.com/nodes/_index/node_transform.html", 352, 912, 128, 128, "./src/gDTDbA10200682lVlGff0HaOyy1B42qg.png");
+connect(320, 616, 352, 936);
+drawNode("Outline", "https://docs.pixel-composer.com/nodes/_index/node_outline.html", 352, 752, 128, 128, "./src/gDTDm3184536JjxAnUprpxHvmUggzJoy.png");
+connect(480, 936, 352, 776);
+drawNode("Composite", "https://docs.pixel-composer.com/nodes/_index/node_composite.html", 512, 432, 128, 128, "./src/gDTDdQ1155871oRkx464IzqWIYVAhFtZ.png");
+connect(480, 136, 512, 456);
+connect(480, 296, 512, 472);
+connect(480, 456, 512, 488);
+drawNode("Outline", "https://docs.pixel-composer.com/nodes/_index/node_outline.html", 352, 592, 128, 128, "./src/gDTEOT2370792XjOSq7jlY7ccY6b5hMa.png");
+connect(480, 776, 352, 616);
+drawNode("Shadow", "https://docs.pixel-composer.com/nodes/_index/node_shadow.html", 832, 592, 128, 128, "./src/gDTDlJ140926PwRhrulbZpZXJ8dRcBXf.png");
+connect(800, 616, 832, 616);
+connect(800, 136, 832, 632);
+drawNode("Outline", "https://docs.pixel-composer.com/nodes/_index/node_outline.html", 672, 432, 128, 128, "./src/gDTEV12762981tqvWddTGWbPllvIz6vF.png");
+connect(640, 456, 672, 456);
+drawNode("Blend", "https://docs.pixel-composer.com/nodes/_index/node_blend.html", 512, 592, 128, 128, "./src/gDTEUc2739507ejFtGTj4ZDe83Tzxn0r.png");
+connect(800, 456, 512, 616);
+connect(480, 616, 512, 632);
+drawNode("Shine", "https://docs.pixel-composer.com/nodes/_index/node_pb_fx_shine.html", 512, 752, 128, 128, "./src/gDTDn52461510POSX50GZk68HJTnZ2zM.png");
+connect(640, 616, 512, 776);
+connect(640, 616, 512, 792);
+drawNode("Composite", "https://docs.pixel-composer.com/nodes/_index/node_composite.html", 1472, 752, 128, 128, "./src/gDTE6v1318086WYTyVGeuiyv8Mc0w5sp.png");
+connect(1600, 616, 1472, 776);
+connect(1440, 616, 1472, 792);
+connect(1280, 616, 1472, 808);
+connect(1280, 776, 1472, 824);
+drawNode("Blend", "https://docs.pixel-composer.com/nodes/_index/node_blend.html", 672, 592, 128, 128, "./src/gDTEVq28138633JAMKR22Vl9JjNzNYB4.png");
+connect(640, 616, 672, 616);
+connect(800, 776, 672, 632);
+drawNode("Blend", "https://docs.pixel-composer.com/nodes/_index/node_blend.html", 672, 752, 128, 128, "./src/gDTEWg2864009bzdMFSXGTSShUAAHIKP.png");
+connect(640, 616, 672, 776);
+connect(640, 792, 672, 792);
+drawNode("Project Output", "https://docs.pixel-composer.com/nodes/_index/node_project_output.html", 1472, 912, 128, 128, "./src/gDTEXm2929341i9u5j7IlHWnQHJiqcDg.png");
+connect(1600, 776, 1472, 936);
+
+
+    // drawNode("Node Title", 16, 16, 96, 32);
+    // drawNode("Node Title", 200, 16, 96, 32);
+
+    // connect(16+96, 16+16, 200, 16+16);
+</script>
+
+</html>
